@@ -1,4 +1,8 @@
+package br.com.vitorcoelho.automation;
+
 import static org.junit.Assert.assertEquals;
+
+import java.time.Duration;
 
 import org.junit.After;
 import org.junit.Before;
@@ -6,17 +10,27 @@ import org.junit.Test;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
 public class BancoInter {
     WebDriver driver;
+    WebDriverWait wait;
 
     @Before
     public void setUp() throws Exception {
         driver = new ChromeDriver();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
         driver.manage().window().maximize();
         driver.get("https://inter.co/");
-        Thread.sleep(2000);
-        driver.findElement(By.xpath("//button[@title='Abra sua conta grátis']")).click();
-        Thread.sleep(2000);
+
+        wait.until(ExpectedConditions.elementToBeClickable(
+            By.xpath("//button[@title='Abra sua conta grátis']")
+        )).click();
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("name")));
+
         driver.findElement(By.name("name")).sendKeys("Vitor Coelho");
         driver.findElement(By.id("phone")).sendKeys("48998344074");
         driver.findElement(By.id("email")).sendKeys("meuteste@gmail.com");
@@ -32,7 +46,10 @@ public class BancoInter {
 
     @Test
     public void test() throws Exception {
-        Thread.sleep(3000);
+
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+            By.xpath("//p[contains(text(),'Recebemos os seus dados')]")
+        ));
 
         String texto = driver.findElement(
             By.xpath("//p[contains(text(),'Recebemos os seus dados')]")
